@@ -32,7 +32,9 @@ export const siteConfig = {
   },
 
   social: {
-    facebook:
-      "https://www.facebook.com/profile.php?id=100087796290771",
-  },
+  facebook: "https://www.facebook.com/profile.php?id=100087796290771",
+  instagram: "https://www.instagram.com/aspiration_asia_trekking/",
+  youtube: "",
+  linkedin: "",
+},
 } as const;

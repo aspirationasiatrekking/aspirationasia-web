@@ -13,7 +13,7 @@ import { siteConfig } from "@/config/site";
 export default function TopBar() {
   return (
     <div className="border-b border-border bg-white">
-      <Container className="flex min-h-20 items-center justify-between gap-6 py-3">
+      <Container className="flex min-h-20 items-center justify-between gap-6 py-3 ">
 
         {/* Company logo */}
         <Link
