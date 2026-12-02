@@ -1,21 +1,38 @@
-import TripCard from "@/components/TripCard";
-import { trips } from "@/data/trips"; 
+import Container from "@/components/ui/Container";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-white p-8 text-slate-900">
-      <h1 className="mb-8 text-4xl font-bold">
-        Popular Treks
-      </h1>
+    <main>
+      <section className="bg-primary py-20 text-white">
+        <Container>
+          <h1 className="text-4xl font-bold md:text-5xl">
+            Aspiration Asia
+          </h1>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        {trips.map((trip) => (
-          <TripCard
-            key={trip.id}
-            trip={trip}
-          />
-        ))}
-      </div>
+          <p className="mt-4 text-lg text-white/80">
+            Explore Beyond Boundaries
+          </p>
+        </Container>
+      </section>
+
+      <section className="bg-surface py-12">
+        <Container>
+          <h2 className="text-3xl font-bold text-primary">
+            Discover Your Next Adventure
+          </h2>
+
+          <p className="mt-3 text-muted">
+            Explore trekking and expedition experiences.
+          </p>
+
+          <button
+            type="button"
+            className="mt-6 rounded-md bg-primary px-6 py-3 font-medium text-white transition-colors hover:bg-secondary"
+          >
+            Explore Trips
+          </button>
+        </Container>
+      </section>
     </main>
   );
 }
