@@ -269,6 +269,10 @@ export default function AdminPackagesPage() {
                     <th className="px-5 py-3 font-medium">
                       Last updated
                     </th>
+                    <th className="px-5 py-3 text-right font-medium">
+                      Actions
+                    </th>
+
                   </tr>
                 </thead>
 
@@ -311,6 +315,17 @@ export default function AdminPackagesPage() {
                         ).format(
                           new Date(pkg.updated_at)
                         )}
+                      </td>
+                      <td className="px-5 py-4 text-right">
+                        {pkg.status === "draft" &&
+                          staff.permissions.includes("packages.update") && (
+                            <Link
+                              href={`/admin/packages/${pkg.id}/edit`}
+                              className="inline-flex rounded-md border border-slate-200 px-3 py-1.5 text-xs font-medium text-sky-800 hover:border-sky-300 hover:bg-sky-50"
+                            >
+                              Edit
+                            </Link>
+                          )}
                       </td>
                     </tr>
                   ))}

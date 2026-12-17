@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Package
+from app.models import Package, PackageContent
 
 
 class PackageRepository:
@@ -36,3 +36,26 @@ class PackageRepository:
         )
 
         return self.db.execute(statement).scalar_one_or_none()
+
+    def get_published_detail_by_slug(
+        self,
+        slug: str,
+    ) -> tuple[Package, PackageContent | None] | None:
+        statement = (
+            select(Package, PackageContent)
+            .outerjoin(
+                PackageContent,
+                PackageContent.package_id == Package.id,
+            )
+            .where(
+                Package.slug == slug,
+                Package.status == "published",
+            )
+        )
+
+        row = self.db.execute(statement).one_or_none()
+
+        if row is None:
+            return None
+
+        return row[0], row[1]

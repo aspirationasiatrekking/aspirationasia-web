@@ -6,9 +6,14 @@ type AdminPath =
   | "/api/v1/admin/me"
   | "/api/v1/admin/packages";
 
+type PackagePath = `/api/v1/admin/packages/${string}`;
+
 const NO_CACHE_HEADERS = {
   "Cache-Control": "private, no-store",
 };
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function respond(body: unknown, status: number) {
   return Response.json(body, {
@@ -18,8 +23,8 @@ function respond(body: unknown, status: number) {
 }
 
 async function adminRequest(
-  path: AdminPath,
-  method: "GET" | "POST",
+  path: AdminPath | PackagePath,
+  method: "GET" | "POST" | "PUT",
   params?: URLSearchParams,
   body?: unknown
 ) {
@@ -53,20 +58,21 @@ async function adminRequest(
       url.search = params.toString();
     }
 
+    const hasBody = method !== "GET";
+
     const response = await fetch(url, {
       method,
       headers: {
         Authorization:
           `Bearer ${data.session.access_token}`,
         Accept: "application/json",
-        ...(method === "POST"
+        ...(hasBody
           ? { "Content-Type": "application/json" }
           : {}),
       },
-      body:
-        method === "POST"
-          ? JSON.stringify(body)
-          : undefined,
+      body: hasBody
+        ? JSON.stringify(body)
+        : undefined,
       cache: "no-store",
       redirect: "error",
       signal: AbortSignal.timeout(10000),
@@ -86,11 +92,20 @@ async function adminRequest(
       );
     }
 
+    if (response.status === 404) {
+      return respond(
+        { detail: "Package not found." },
+        404
+      );
+    }
+
     if (response.status === 409) {
       return respond(
         {
           detail:
-            "A package with this URL slug already exists.",
+            method === "POST"
+              ? "A package with this URL slug already exists."
+              : "Only draft packages can be edited.",
         },
         409
       );
@@ -133,9 +148,60 @@ export function adminPost(
   path: "/api/v1/admin/packages",
   body: unknown
 ) {
+  return adminRequest(path, "POST", undefined, body);
+}
+
+export async function adminGetPackage(packageId: string) {
+  if (!UUID_PATTERN.test(packageId)) {
+    return respond({ detail: "Invalid package ID." }, 422);
+  }
+
   return adminRequest(
-    path,
-    "POST",
+    `/api/v1/admin/packages/${packageId}`,
+    "GET"
+  );
+}
+
+export async function adminUpdatePackage(
+  packageId: string,
+  body: unknown
+) {
+  if (!UUID_PATTERN.test(packageId)) {
+    return respond({ detail: "Invalid package ID." }, 422);
+  }
+
+  return adminRequest(
+    `/api/v1/admin/packages/${packageId}`,
+    "PUT",
+    undefined,
+    body
+  );
+}
+
+export async function adminGetPackageContent(
+  packageId: string
+) {
+  if (!UUID_PATTERN.test(packageId)) {
+    return respond({ detail: "Invalid package ID." }, 422);
+  }
+
+  return adminRequest(
+    `/api/v1/admin/packages/${packageId}/content`,
+    "GET"
+  );
+}
+
+export async function adminUpdatePackageContent(
+  packageId: string,
+  body: unknown
+) {
+  if (!UUID_PATTERN.test(packageId)) {
+    return respond({ detail: "Invalid package ID." }, 422);
+  }
+
+  return adminRequest(
+    `/api/v1/admin/packages/${packageId}/content`,
+    "PUT",
     undefined,
     body
   );

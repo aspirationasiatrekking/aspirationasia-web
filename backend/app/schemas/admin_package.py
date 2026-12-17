@@ -25,6 +25,10 @@ class PackageCreate(BaseModel):
     )
 
 
+class PackageUpdate(PackageCreate):
+    """Validated editable package fields."""
+
+
 class PackageAdmin(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

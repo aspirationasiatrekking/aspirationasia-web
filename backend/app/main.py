@@ -1,6 +1,9 @@
 from fastapi import FastAPI
 
 from app.api.v1.admin import router as admin_router
+from app.api.v1.admin_package_content import (
+    router as admin_package_content_router,
+)
 from app.api.v1.admin_packages import (
     router as admin_packages_router,
 )
@@ -26,6 +29,7 @@ app.include_router(
 )
 
 app.include_router(admin_packages_router)
+app.include_router(admin_package_content_router)
 
 
 @app.get("/health")

@@ -1,8 +1,13 @@
-import type { Package } from "@/types/package";
+import "server-only";
 
-export async function getPackage(
-  slug: string
-): Promise<Package | null> {
+import type {
+  Package,
+  PackageDetail,
+} from "@/types/package";
+
+async function fetchPackage<T>(
+  path: string
+): Promise<T | null> {
   const baseUrl = process.env.API_BASE_URL;
 
   if (!baseUrl) {
@@ -10,9 +15,11 @@ export async function getPackage(
   }
 
   const response = await fetch(
-    `${baseUrl}/packages/${encodeURIComponent(slug)}`,
+    `${baseUrl.replace(/\/+$/, "")}${path}`,
     {
       cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(10000),
     }
   );
 
@@ -26,5 +33,21 @@ export async function getPackage(
     );
   }
 
-  return (await response.json()) as Package;
+  return (await response.json()) as T;
+}
+
+export function getPackage(
+  slug: string
+): Promise<Package | null> {
+  return fetchPackage<Package>(
+    `/packages/${encodeURIComponent(slug)}`
+  );
+}
+
+export function getPackageDetail(
+  slug: string
+): Promise<PackageDetail | null> {
+  return fetchPackage<PackageDetail>(
+    `/packages/${encodeURIComponent(slug)}/detail`
+  );
 }

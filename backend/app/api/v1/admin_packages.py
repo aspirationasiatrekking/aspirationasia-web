@@ -1,4 +1,5 @@
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import (
     APIRouter,
@@ -16,6 +17,7 @@ from app.schemas.admin_package import (
     PackageAdminList,
     PackageCreate,
     PackageStatus,
+    PackageUpdate,
 )
 from app.security.dependencies import get_current_staff
 from app.services.authorization import StaffPrincipal
@@ -23,6 +25,11 @@ from app.services.package_creation import (
     DuplicatePackageSlugError,
     InvalidPackageTitleError,
     create_package_draft,
+)
+from app.services.package_update import (
+    PackageNotEditableError,
+    PackageNotFoundError,
+    update_package_draft,
 )
 
 router = APIRouter(
@@ -129,4 +136,91 @@ def create_admin_package(
         raise HTTPException(
             status_code=422,
             detail=str(exc),
+        ) from exc
+
+
+@router.get(
+    "/{package_id}",
+    response_model=PackageAdmin,
+)
+def get_admin_package(
+    package_id: UUID,
+    response: Response,
+    staff: Annotated[
+        StaffPrincipal,
+        Depends(get_current_staff),
+    ],
+    db: Annotated[
+        Session,
+        Depends(get_staff_db),
+    ],
+) -> PackageAdmin:
+    response.headers["Cache-Control"] = "private, no-store"
+
+    if "packages.read" not in staff.permissions:
+        raise HTTPException(
+            status_code=403,
+            detail="Package read permission required.",
+            headers={"Cache-Control": "private, no-store"},
+        )
+
+    repository = AdminPackageRepository(db)
+
+    package = repository.get_by_id(package_id)
+
+    if package is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Package not found.",
+            headers={"Cache-Control": "private, no-store"},
+        )
+
+    return PackageAdmin.model_validate(package)
+
+
+@router.put(
+    "/{package_id}",
+    response_model=PackageAdmin,
+)
+def update_admin_package(
+    package_id: UUID,
+    payload: PackageUpdate,
+    response: Response,
+    staff: Annotated[
+        StaffPrincipal,
+        Depends(get_current_staff),
+    ],
+    db: Annotated[
+        Session,
+        Depends(get_staff_db),
+    ],
+) -> PackageAdmin:
+    response.headers["Cache-Control"] = "private, no-store"
+
+    if "packages.update" not in staff.permissions:
+        raise HTTPException(
+            status_code=403,
+            detail="Package update permission required.",
+            headers={"Cache-Control": "private, no-store"},
+        )
+
+    try:
+        return update_package_draft(
+            db,
+            package_id,
+            payload,
+        )
+
+    except PackageNotFoundError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail=str(exc),
+            headers={"Cache-Control": "private, no-store"},
+        ) from exc
+
+    except PackageNotEditableError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail=str(exc),
+            headers={"Cache-Control": "private, no-store"},
         ) from exc

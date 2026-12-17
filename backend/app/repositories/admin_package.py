@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.engine import RowMapping
 from sqlalchemy.orm import Session
@@ -57,6 +59,14 @@ class AdminPackageRepository:
 
         return packages, total
 
+    def get_by_id(
+        self,
+        package_id: UUID,
+    ) -> Package | None:
+        statement = select(Package).where(Package.id == package_id)
+
+        return self.db.execute(statement).scalar_one_or_none()
+
     def create_draft(
         self,
         *,
@@ -100,4 +110,47 @@ class AdminPackageRepository:
             )
             .mappings()
             .one()
+        )
+
+    def update_draft(
+        self,
+        *,
+        package_id: UUID,
+        title: str,
+        duration_value: int,
+    ) -> RowMapping | None:
+        statement = text(
+            """
+            UPDATE app.packages
+            SET
+                title = :title,
+                duration_value = :duration_value,
+                updated_at = now()
+            WHERE
+                id = :package_id
+                AND status = 'draft'
+            RETURNING
+                id,
+                title,
+                slug,
+                duration_value,
+                duration_unit,
+                status,
+                created_at,
+                updated_at,
+                published_at
+            """
+        )
+
+        return (
+            self.db.execute(
+                statement,
+                {
+                    "package_id": package_id,
+                    "title": title,
+                    "duration_value": duration_value,
+                },
+            )
+            .mappings()
+            .one_or_none()
         )

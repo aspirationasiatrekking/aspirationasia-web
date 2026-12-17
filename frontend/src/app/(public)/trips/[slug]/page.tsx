@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { Clock } from "lucide-react";
 
 import Container from "@/components/ui/Container";
-import { getPackage } from "@/lib/api/packages";
+import PackageOverview from "@/components/packages/PackageOverview";
+import { getPackageDetail } from "@/lib/api/packages";
 
 type PackagePageProps = {
   params: Promise<{
@@ -15,22 +17,30 @@ async function PackageContent({
 }: PackagePageProps) {
   const { slug } = await params;
 
-  const packageData = await getPackage(slug);
+  const packageData = await getPackageDetail(slug);
 
   if (!packageData) {
     notFound();
   }
 
   return (
-    <Container className="py-8">
-      <h1 className="text-3xl font-bold text-primary lg:text-4xl">
-        {packageData.title}
-      </h1>
+    <Container className="py-8 lg:py-12">
+      <header className="mb-8">
+        <h1 className="text-3xl font-bold text-primary lg:text-4xl">
+          {packageData.title}
+        </h1>
 
-      <p className="mt-3 text-sm text-muted">
-        Trip duration: {packageData.duration_value}{" "}
-        {packageData.duration_unit}
-      </p>
+        <div className="mt-4 flex items-center gap-2 text-sm text-slate-600">
+          <Clock size={17} />
+
+          {packageData.duration_value}{" "}
+          {packageData.duration_unit}
+        </div>
+      </header>
+
+      <div className="max-w-4xl">
+        <PackageOverview content={packageData.content} />
+      </div>
     </Container>
   );
 }
@@ -43,6 +53,7 @@ export default function PackagePage({
       fallback={
         <Container className="py-8">
           <div className="h-10 w-3/4 animate-pulse rounded bg-gray-200" />
+
           <div className="mt-4 h-5 w-40 animate-pulse rounded bg-gray-200" />
         </Container>
       }
