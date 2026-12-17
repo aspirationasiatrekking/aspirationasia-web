@@ -47,6 +47,46 @@ class MigrationSettings(DatabaseSettings):
     )
 
 
+class StaffSettings(DatabaseSettings):
+    db_user: str = Field(pattern=r"^aspiration_staff(\.[a-z0-9]+)?$")
+
+    model_config = SettingsConfigDict(
+        env_file=BACKEND_DIR / ".env.staff",
+        env_prefix="STAFF_",
+        env_file_encoding="utf-8",
+        extra="forbid",
+        hide_input_in_errors=True,
+    )
+
+
+class AuthSettings(BaseSettings):
+    issuer: str = Field(pattern=r"^https://[a-z0-9]+\.supabase\.co/auth/v1$")
+
+    audience: Literal["authenticated"] = "authenticated"
+
+    model_config = SettingsConfigDict(
+        env_file=BACKEND_DIR / ".env.auth",
+        env_prefix="AUTH_",
+        env_file_encoding="utf-8",
+        extra="forbid",
+        hide_input_in_errors=True,
+    )
+
+    @property
+    def jwks_url(self) -> str:
+        return f"{self.issuer}/.well-known/jwks.json"
+
+
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+@lru_cache
+def get_staff_settings() -> StaffSettings:
+    return StaffSettings()
+
+
+@lru_cache
+def get_auth_settings() -> AuthSettings:
+    return AuthSettings()
