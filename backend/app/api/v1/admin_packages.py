@@ -8,6 +8,7 @@ from fastapi import (
     Query,
     Response,
 )
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.db.session import get_staff_db
@@ -16,7 +17,7 @@ from app.schemas.admin_package import (
     PackageAdmin,
     PackageAdminList,
     PackageCreate,
-    PackageStatus,
+    PackageListStatus,
     PackageUpdate,
 )
 from app.security.dependencies import get_current_staff
@@ -61,7 +62,7 @@ def list_admin_packages(
         Query(ge=0),
     ] = 0,
     status: Annotated[
-        PackageStatus | None,
+        PackageListStatus | None,
         Query(),
     ] = None,
     search: Annotated[
@@ -222,5 +223,18 @@ def update_admin_package(
         raise HTTPException(
             status_code=409,
             detail=str(exc),
+            headers={"Cache-Control": "private, no-store"},
+        ) from exc
+
+    except IntegrityError as exc:
+        diagnostic = getattr(exc.orig, "diag", None)
+        if (
+            getattr(diagnostic, "constraint_name", None)
+            != "ck_package_duration_covers_itinerary"
+        ):
+            raise
+        raise HTTPException(
+            status_code=409,
+            detail="Remove itinerary days before reducing package duration.",
             headers={"Cache-Control": "private, no-store"},
         ) from exc

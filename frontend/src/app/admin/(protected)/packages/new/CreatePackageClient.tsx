@@ -82,7 +82,17 @@ export default function CreatePackageClient() {
             setDuration("");
             setError("");
 
-            router.replace("/admin/packages");
+            if (typeof data.id !== "string" || !/^[0-9a-f-]{36}$/i.test(data.id)) {
+                setError("Package created, but its editor URL could not be determined. Check the package list.");
+                return;
+            }
+
+            const canEdit = staff.permissions.includes("packages.read") &&
+                staff.permissions.includes("packages.update");
+            const section = canEdit ? "edit" : "status";
+            router.replace(staff.permissions.includes("packages.read")
+                ? `/admin/packages/${encodeURIComponent(data.id)}/${section}`
+                : "/admin/packages");
         } catch {
             setError(
                 "Unable to confirm creation. Check the package list before retrying."
@@ -110,7 +120,7 @@ export default function CreatePackageClient() {
     }
 
     return (
-        <main className="mx-auto max-w-3xl p-6 lg:p-8">
+        <main className="package-editor mx-auto w-full max-w-[1320px] px-4 py-6 sm:px-7 lg:px-9 lg:py-8">
 
             <Link
                 href="/admin/packages"
@@ -121,7 +131,7 @@ export default function CreatePackageClient() {
             </Link>
 
             <header className="mb-8">
-                <h1 className="text-2xl font-semibold text-slate-900">
+                <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]">
                     Create package
                 </h1>
 
@@ -130,11 +140,16 @@ export default function CreatePackageClient() {
                 </p>
             </header>
 
+            <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_290px]">
             <form
                 onSubmit={handleSubmit}
-                className="rounded-lg border border-slate-200 bg-white"
+                className="rounded-2xl border border-slate-200 bg-white"
             >
 
+                <div className="flex items-center justify-between gap-3 rounded-t-2xl border-b border-slate-100 bg-slate-50/70 px-6 py-4">
+                    <h2 className="font-semibold text-slate-900">Basic information</h2>
+                    <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">Draft</span>
+                </div>
                 <div className="space-y-6 p-6">
 
                     <div>
@@ -156,7 +171,7 @@ export default function CreatePackageClient() {
                             required
                             disabled={loading}
                             placeholder="e.g. Everest Base Camp Trek - 10 Days"
-                            className="w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-sky-700"
+                            className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-sky-700"
                         />
 
                         <p className="mt-2 text-xs text-slate-500">
@@ -194,20 +209,6 @@ export default function CreatePackageClient() {
                         </div>
                     </div>
 
-                    <div>
-                        <p className="mb-2 text-sm font-medium text-slate-700">
-                            Status
-                        </p>
-
-                        <span className="rounded bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700">
-                            Draft
-                        </span>
-
-                        <p className="mt-2 text-xs text-slate-500">
-                            New packages are not visible on the public website.
-                        </p>
-                    </div>
-
                     {error && (
                         <div
                             role="alert"
@@ -223,7 +224,7 @@ export default function CreatePackageClient() {
 
                     <Link
                         href="/admin/packages"
-                        className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700"
+                        className="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-700"
                     >
                         Cancel
                     </Link>
@@ -231,13 +232,21 @@ export default function CreatePackageClient() {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="rounded-md bg-sky-800 px-4 py-2 text-sm font-medium text-white hover:bg-sky-900 disabled:opacity-50"
+                        className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50"
                     >
                         {loading ? "Creating..." : "Create package"}
                     </button>
 
                 </div>
             </form>
+            <aside className="rounded-2xl border border-blue-100 bg-blue-50/70 p-5">
+                <h2 className="font-semibold text-blue-950">After creating the draft</h2>
+                <ol className="mt-4 space-y-3 text-sm text-blue-950">
+                    {["Add overview, trip facts and photographs", "Build the day-by-day itinerary", "Set included services, map, prices and travel dates", "Preview and publish the completed package"].map((step, i) => <li key={step} className="flex items-start gap-3"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-semibold text-blue-700 ring-1 ring-blue-200">{i + 1}</span><span className="pt-0.5">{step}</span></li>)}
+                </ol>
+                <p className="mt-5 border-t border-blue-200 pt-4 text-xs leading-5 text-blue-900">New packages remain private until you publish them.</p>
+            </aside>
+            </div>
 
         </main>
     );

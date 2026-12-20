@@ -100,6 +100,10 @@ async function adminRequest(
     }
 
     if (response.status === 409) {
+      const conflict = await response.json().catch(() => null);
+      if (conflict?.detail === "Remove itinerary days before reducing package duration.") {
+        return respond({ detail: conflict.detail }, 409);
+      }
       return respond(
         {
           detail:

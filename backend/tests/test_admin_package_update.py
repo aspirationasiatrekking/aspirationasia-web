@@ -6,6 +6,7 @@ from uuid import uuid4
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy.exc import IntegrityError
 
 from app.api.v1.admin_packages import router
 from app.db.session import get_staff_db
@@ -197,3 +198,18 @@ def test_invalid_package_id(update_client):
     )
 
     assert response.status_code == 422
+
+
+def test_duration_cannot_exclude_existing_itinerary(update_client):
+    client, db, _staff = update_client
+    original = Exception("constraint")
+    original.diag = SimpleNamespace(
+        constraint_name="ck_package_duration_covers_itinerary"
+    )
+    db.execute.side_effect = IntegrityError("UPDATE", {}, original)
+    response = client.put(URL, json=PAYLOAD)
+    assert response.status_code == 409
+    assert response.json()["detail"] == (
+        "Remove itinerary days before reducing package duration."
+    )
+    db.rollback.assert_called_once()

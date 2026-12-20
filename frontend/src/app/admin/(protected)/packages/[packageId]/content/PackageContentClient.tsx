@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import type { JSONContent } from "@tiptap/core";
-
+import PackageEditorTabs from "@/components/admin/PackageEditorTabs";
 import {
     ArrowLeft,
     ArrowUp,
@@ -73,7 +73,7 @@ const EMPTY_OVERVIEW: JSONContent = {
 };
 
 const INPUT_CLASS =
-    "w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-sky-700 disabled:bg-slate-50";
+    "w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-sky-700 disabled:bg-slate-50";
 
 export default function PackageContentClient({
     packageId,
@@ -89,6 +89,8 @@ export default function PackageContentClient({
     const [packageTitle, setPackageTitle] = useState("");
     const [description, setDescription] = useState("");
     const [facts, setFacts] = useState<FactRow[]>([]);
+    const [bulkFacts, setBulkFacts] = useState("");
+    const [bulkError, setBulkError] = useState("");
     const [overview, setOverview] =
         useState<JSONContent>(EMPTY_OVERVIEW);
 
@@ -188,18 +190,44 @@ export default function PackageContentClient({
 
     function addFact() {
         if (facts.length >= 40) return;
-
+        const rowId = crypto.randomUUID();
         setSuccess("");
+        setFacts(previous => [...previous, { rowId, icon: "info", label: "", value: "" }]);
+        requestAnimationFrame(() => document.getElementById(`fact-label-${rowId}`)?.focus());
+    }
 
-        setFacts((previous) => [
-            ...previous,
-            {
-                rowId: crypto.randomUUID(),
-                icon: "info",
-                label: "",
-                value: "",
-            },
-        ]);
+    function importFacts() {
+        setBulkError("");
+        const lines = bulkFacts.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+        if (!lines.length) return;
+        if (facts.length + lines.length > 40) {
+            setBulkError("A package can contain at most 40 trip facts.");
+            return;
+        }
+        const imported: FactRow[] = [];
+        for (const line of lines) {
+            const separator = line.includes("|") ? line.indexOf("|") : line.indexOf(":");
+            const label = separator >= 0 ? line.slice(0, separator).trim() : "";
+            const value = separator >= 0 ? line.slice(separator + 1).trim() : "";
+            if (!label || !value || label.length > 80 || value.length > 300) {
+                setBulkError("Use Label | Value (or Label: Value) on each line. Labels: 80 characters; values: 300.");
+                return;
+            }
+            const text = label.toLowerCase();
+            const icon = /duration|hour|time/.test(text) ? "clock"
+                : /altitude|elevation|height/.test(text) ? "mountain"
+                : /group|travell?er/.test(text) ? "users"
+                : /difficulty|grade/.test(text) ? "gauge"
+                : /meal|food/.test(text) ? "utensils"
+                : /accommodation|lodg/.test(text) ? "bed"
+                : /season|weather/.test(text) ? "sun"
+                : /transport|trail|route/.test(text) ? "route"
+                : /destination|region|location|point/.test(text) ? "map-pin" : "info";
+            imported.push({ rowId: crypto.randomUUID(), label, value, icon });
+        }
+        setFacts(previous => [...previous, ...imported]);
+        setBulkFacts("");
+        setSuccess("");
     }
 
     function updateFact(
@@ -360,7 +388,7 @@ export default function PackageContentClient({
     }
 
     return (
-        <main className="mx-auto max-w-5xl p-6 lg:p-8">
+        <main className="package-editor mx-auto w-full max-w-[1320px] px-4 py-6 sm:px-7 lg:px-9 lg:py-8">
             <Link
                 href="/admin/packages"
                 className="mb-6 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-sky-800"
@@ -370,37 +398,28 @@ export default function PackageContentClient({
             </Link>
 
             <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-                <h1 className="text-2xl font-semibold text-slate-900">
+                <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]">
                     {packageTitle}
                 </h1>
 
                 <Link
                     href={`/admin/packages/${packageId}/preview`}
-                    className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-sky-800 hover:bg-sky-50"
+                    className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-sky-800 hover:bg-sky-50"
                 >
                     Preview saved content
                 </Link>
             </header>
 
-            <nav className="mb-6 flex gap-5 border-b border-slate-200">
-                <Link
-                    href={`/admin/packages/${packageId}/edit`}
-                    className="pb-3 text-sm text-slate-500 hover:text-sky-800"
-                >
-                    Basic information
-                </Link>
-
-                <span className="border-b-2 border-sky-800 pb-3 text-sm font-medium text-sky-800">
-                    Overview & facts
-                </span>
-            </nav>
-
+            <PackageEditorTabs
+                packageId={packageId}
+                active="overview"
+            />
             <form onSubmit={handleSubmit} className="space-y-6">
                 <fieldset
                     disabled={saving}
                     className="space-y-6"
                 >
-                    <section className="rounded-lg border border-slate-200 bg-white p-6">
+                    <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
                         <label
                             htmlFor="description"
                             className="font-semibold text-slate-900"
@@ -423,29 +442,20 @@ export default function PackageContentClient({
 
                         <p
                             className={`mt-2 text-right text-xs ${wordCount > 80
-                                    ? "text-red-700"
-                                    : "text-slate-500"
+                                ? "text-red-700"
+                                : "text-slate-500"
                                 }`}
                         >
                             {wordCount} / 80 words
                         </p>
                     </section>
 
-                    <section className="rounded-lg border border-slate-200 bg-white p-6">
+                    <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
                         <header className="mb-5 flex items-center justify-between gap-4">
                             <h2 className="font-semibold text-slate-900">
                                 Trip facts
                             </h2>
 
-                            <button
-                                type="button"
-                                onClick={addFact}
-                                disabled={facts.length >= 40}
-                                className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 px-3 py-2 text-sm text-sky-800 hover:bg-sky-50 disabled:opacity-50"
-                            >
-                                <Plus size={16} />
-                                Add card
-                            </button>
                         </header>
 
                         {facts.length === 0 && (
@@ -481,7 +491,7 @@ export default function PackageContentClient({
                                                         event.target.value
                                                     )
                                                 }
-                                                className="rounded-md border border-slate-300 px-3 py-2 text-sm"
+                                                className="rounded-lg border border-slate-200 px-3 py-2 text-sm"
                                             >
                                                 {Object.keys(FACT_ICONS).map(
                                                     (icon) => (
@@ -538,6 +548,7 @@ export default function PackageContentClient({
                                                 <span>Label</span>
 
                                                 <input
+                                                    id={`fact-label-${fact.rowId}`}
                                                     required
                                                     maxLength={80}
                                                     value={fact.label}
@@ -576,6 +587,25 @@ export default function PackageContentClient({
                                 );
                             })}
                         </div>
+
+                        <div className="mt-4 flex justify-start">
+                            <button
+                                type="button"
+                                onClick={addFact}
+                                disabled={facts.length >= 40}
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm text-sky-800 hover:bg-sky-50 disabled:opacity-50"
+                            >
+                                <Plus size={16} />
+                                Add card
+                            </button>
+                        </div>
+                        <details className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
+                            <summary className="cursor-pointer text-sm font-medium text-sky-800">Paste multiple trip facts</summary>
+                            <p className="my-2 text-xs text-slate-600">One fact per line, using Label | Value. Icons are suggested automatically; you can adjust them after importing.</p>
+                            <textarea rows={5} value={bulkFacts} maxLength={16000} onChange={event => { setBulkFacts(event.target.value); setBulkError(""); }} className={INPUT_CLASS} placeholder={"Destination | Nepal\nDuration | 5 days\nMaximum altitude | 4,100 m"} aria-label="Bulk trip facts" />
+                            {bulkError && <p role="alert" className="mt-2 text-sm text-red-700">{bulkError}</p>}
+                            <button type="button" onClick={importFacts} disabled={!bulkFacts.trim() || facts.length >= 40} className="mt-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">Import facts</button>
+                        </details>
 
                         {facts.length > 0 && (
                             <div className="mt-6">
@@ -616,7 +646,7 @@ export default function PackageContentClient({
                         )}
                     </section>
 
-                    <section className="rounded-lg border border-slate-200 bg-white p-6">
+                    <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
                         <h2 className="mb-4 font-semibold text-slate-900">
                             Detailed overview
                         </h2>
@@ -654,7 +684,7 @@ export default function PackageContentClient({
                     <button
                         type="submit"
                         disabled={saving || wordCount > 80}
-                        className="rounded-md bg-sky-800 px-5 py-2.5 text-sm font-medium text-white hover:bg-sky-900 disabled:opacity-50"
+                        className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50"
                     >
                         {saving ? "Saving..." : "Save content"}
                     </button>

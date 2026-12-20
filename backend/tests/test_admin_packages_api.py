@@ -164,3 +164,37 @@ def test_invalid_query_parameters(
     assert response.status_code == 422
 
     repository.list_packages.assert_not_called()
+
+
+def test_active_package_filter(admin_client):
+    client, _, repository = admin_client
+
+    response = client.get(
+        "/api/v1/admin/packages",
+        params={"status": "active", "limit": 10, "offset": 10},
+    )
+
+    assert response.status_code == 200
+    repository.list_packages.assert_called_once_with(
+        limit=10,
+        offset=10,
+        status="active",
+        search=None,
+    )
+
+
+def test_active_filter_applies_to_count_and_items():
+    db = Mock()
+    db.execute.return_value.scalar_one.return_value = 0
+    db.scalars.return_value.all.return_value = []
+
+    result = AdminPackageRepository(db).list_packages(status="active")
+
+    assert result == ([], 0)
+    count_statement = db.execute.call_args.args[0]
+    list_statement = db.scalars.call_args.args[0]
+
+    for statement in (count_statement, list_statement):
+        compiled = statement.compile()
+        assert "status IN" in str(compiled)
+        assert ["draft", "published"] in compiled.params.values()

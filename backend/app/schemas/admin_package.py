@@ -5,6 +5,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 PackageStatus = Literal["draft", "published", "archived"]
+PackageListStatus = Literal["draft", "published", "archived", "active"]
 
 
 class PackageCreate(BaseModel):

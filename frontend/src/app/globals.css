@@ -29,3 +29,26 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
+/* Shared package editor surfaces, scoped away from public trip content. */
+@layer components {
+  .package-editor :is(form, section, article).bg-white {
+    box-shadow: 0 2px 8px rgb(15 23 42 / 0.035);
+  }
+
+  .package-editor :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+    min-height: 2.625rem;
+  }
+
+  .package-editor :is(input, select, textarea, button, a):focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+
+  .package-editor :is(input, textarea):read-only {
+    cursor: default;
+  }
+
+  .trip-workspace :is(#overview, #itinerary, #inclusions, #exclusions, #trip-map, #trip-departures, #booking-information, #faqs, [id^="itinerary-day-"]) {
+    scroll-margin-top: calc(var(--trip-nav-top, 0px) + 5rem);
+  }
+}

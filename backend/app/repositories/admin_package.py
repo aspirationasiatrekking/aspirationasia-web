@@ -21,7 +21,9 @@ class AdminPackageRepository:
     ) -> tuple[list[Package], int]:
         filters = []
 
-        if status is not None:
+        if status == "active":
+            filters.append(Package.status.in_(("draft", "published")))
+        elif status is not None:
             filters.append(Package.status == status)
 
         if search and search.strip():

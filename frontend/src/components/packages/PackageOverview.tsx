@@ -27,7 +27,7 @@ import type { PublicPackageContent } from "@/types/package";
 
 import RichTextView from "./RichTextView";
 
-const FACT_ICONS = {
+export const FACT_ICONS = {
   globe: Globe,
   "map-pin": MapPin,
   mountain: Mountain,
@@ -63,12 +63,13 @@ export default function PackageOverview({
 }: {
   content: PublicPackageContent | null;
 }) {
-  if (!content) return null;
+  if (!content || (!content.short_description.trim() && !content.trip_facts.length && !hasText(content.overview))) return null;
 
   return (
-    <div className="space-y-8">
+    <section id="overview" className="space-y-5 rounded-2xl border border-blue-100 bg-blue-50/60 p-4 sm:p-6">
+      <h2 className="text-xl font-semibold tracking-tight text-blue-950 sm:text-2xl">Overview</h2>
       {content.short_description.trim() && (
-        <div className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
+        <div className="rounded-xl border border-blue-100 bg-white p-4 sm:p-5">
           <p className="whitespace-pre-line break-words text-base leading-8 text-slate-700">
             {content.short_description}
           </p>
@@ -76,7 +77,7 @@ export default function PackageOverview({
       )}
 
       {content.trip_facts.length > 0 && (
-        <div className="grid grid-cols-1 gap-3 rounded-xl bg-sky-50 p-4 sm:grid-cols-2 sm:p-5">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {content.trip_facts.map((fact, index) => {
             const Icon = Object.hasOwn(
               FACT_ICONS,
@@ -90,9 +91,9 @@ export default function PackageOverview({
             return (
               <div
                 key={index}
-                className="flex items-center gap-3 rounded-lg border border-sky-100 bg-white p-4"
+                className="flex items-center gap-3 rounded-lg border border-blue-100 bg-white p-3"
               >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-800">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-800">
                   <Icon size={20} strokeWidth={1.7} />
                 </span>
 
@@ -112,17 +113,10 @@ export default function PackageOverview({
       )}
 
       {hasText(content.overview) && (
-        <section
-          id="overview"
-          className="scroll-mt-28"
-        >
-          <h2 className="mb-5 text-2xl font-semibold text-slate-900">
-            Overview
-          </h2>
-
+        <div className="rounded-xl border border-blue-100 bg-white p-4 sm:p-5">
           <RichTextView content={content.overview} />
-        </section>
+        </div>
       )}
-    </div>
+    </section>
   );
 }

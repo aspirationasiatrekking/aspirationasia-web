@@ -1,5 +1,5 @@
 "use client";
-
+import PackageEditorTabs from "@/components/admin/PackageEditorTabs";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowLeft } from "lucide-react";
@@ -29,6 +29,7 @@ export default function EditPackageClient({
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
+    const [notice, setNotice] = useState("");
 
     const endpoint = `/api/admin/packages/${encodeURIComponent(packageId)}`;
 
@@ -104,6 +105,7 @@ export default function EditPackageClient({
         if (!canEdit || !pkg || saving) return;
 
         setError("");
+        setNotice("");
 
         const cleanedTitle = title.trim();
         const days = Number(duration);
@@ -153,10 +155,14 @@ export default function EditPackageClient({
                 return;
             }
 
-            window.location.replace("/admin/packages");
+            const updated: AdminPackage = data;
+            setPkg(updated);
+            setTitle(updated.title);
+            setDuration(String(updated.duration_value));
+            setNotice("Basic information saved.");
         } catch {
             setError(
-                "Unable to confirm the update. Check the package list before retrying."
+                "Unable to confirm the update. Reload this editor to verify before retrying."
             );
         } finally {
             setSaving(false);
@@ -209,10 +215,15 @@ export default function EditPackageClient({
         title.trim() !== pkg.title ||
         Number(duration) !== pkg.duration_value;
 
+    function permitLeave() {
+        return !saving && (!hasChanges || window.confirm("Leave without saving basic information?"));
+    }
+
     return (
-        <main className="mx-auto max-w-3xl p-6 lg:p-8">
+        <main className="package-editor mx-auto w-full max-w-[1320px] px-4 py-6 sm:px-7 lg:px-9 lg:py-8">
             <Link
                 href="/admin/packages"
+                onClick={event => { if (!permitLeave()) event.preventDefault(); }}
                 className="mb-6 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-sky-800"
             >
                 <ArrowLeft size={16} />
@@ -221,8 +232,8 @@ export default function EditPackageClient({
 
             <header className="mb-8 flex items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-semibold text-slate-900">
-                        Edit package
+                    <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]">
+                        {pkg.title}
                     </h1>
 
                     <p className="mt-1 text-sm text-slate-500">
@@ -234,23 +245,20 @@ export default function EditPackageClient({
                     Draft
                 </span>
             </header>
-            <nav className="mb-6 flex gap-5 border-b border-slate-200">
-                <span className="border-b-2 border-sky-800 pb-3 text-sm font-medium text-sky-800">
-                    Basic information
-                </span>
-
-                <Link
-                    href={`/admin/packages/${packageId}/content`}
-                    className="pb-3 text-sm text-slate-500 hover:text-sky-800"
-                >
-                    Overview &amp; facts
-                </Link>
-            </nav>
+            <div onClickCapture={event => {
+                if ((event.target as HTMLElement).closest("a") && !permitLeave()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+            }}>
+                <PackageEditorTabs packageId={packageId} active="basic" />
+            </div>
 
             <form
                 onSubmit={handleSubmit}
-                className="rounded-lg border border-slate-200 bg-white"
+                className="rounded-2xl border border-slate-200 bg-white"
             >
+                <div className="rounded-t-2xl border-b border-slate-100 bg-slate-50/70 px-6 py-4 font-semibold text-slate-900">Basic information</div>
                 <div className="space-y-6 p-6">
                     <div>
                         <label
@@ -267,10 +275,11 @@ export default function EditPackageClient({
                             maxLength={200}
                             required
                             disabled={saving}
-                            onChange={(event) =>
-                                setTitle(event.target.value)
-                            }
-                            className="w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-sky-700"
+                            onChange={(event) => {
+                                setTitle(event.target.value);
+                                setNotice("");
+                            }}
+                            className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-sky-700"
                         />
                     </div>
 
@@ -292,9 +301,10 @@ export default function EditPackageClient({
                                 required
                                 value={duration}
                                 disabled={saving}
-                                onChange={(event) =>
-                                    setDuration(event.target.value)
-                                }
+                                onChange={(event) => {
+                                    setDuration(event.target.value);
+                                    setNotice("");
+                                }}
                                 className="min-w-0 flex-1 rounded-l-md border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-sky-700"
                             />
 
@@ -325,6 +335,9 @@ export default function EditPackageClient({
                         </p>
                     </div>
 
+                    {notice && (
+                        <p role="status" className="rounded-md bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>
+                    )}
                     {error && (
                         <div
                             role="alert"
@@ -335,20 +348,22 @@ export default function EditPackageClient({
                     )}
                 </div>
 
-                <div className="flex items-center justify-end gap-3 border-t border-slate-200 p-4">
+                <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 p-4">
+                    <Link href={`/admin/packages/${encodeURIComponent(packageId)}/content`} onClick={event => { if (!permitLeave()) event.preventDefault(); }} className="mr-auto text-sm font-medium text-sky-800">Continue to overview →</Link>
                     {!saving && (
                         <Link
                             href="/admin/packages"
-                            className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700"
+                            onClick={event => { if (!permitLeave()) event.preventDefault(); }}
+                            className="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-700"
                         >
-                            Cancel
+                            Return to packages
                         </Link>
                     )}
 
                     <button
                         type="submit"
                         disabled={saving || !hasChanges}
-                        className="rounded-md bg-sky-800 px-4 py-2 text-sm font-medium text-white hover:bg-sky-900 disabled:opacity-50"
+                        className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50"
                     >
                         {saving ? "Saving..." : "Save changes"}
                     </button>
