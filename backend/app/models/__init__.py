@@ -14,6 +14,7 @@ from app.models.rbac import (
     RolePermission,
     StaffRole,
 )
+from app.models.site_navigation import SiteNavigation
 from app.models.staff_account import StaffAccount
 
 __all__ = [
@@ -28,6 +29,7 @@ __all__ = [
     "Permission",
     "Role",
     "RolePermission",
+    "SiteNavigation",
     "StaffAccount",
     "StaffRole",
 ]

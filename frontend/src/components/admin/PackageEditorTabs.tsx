@@ -1,3 +1,6 @@
+"use client";
+
+import { useAdmin } from "@/components/admin/AdminContext";
 import Link from "next/link";
 import { BadgeDollarSign, ClipboardList, FileText, Images, ListChecks, Map, Milestone, Send } from "lucide-react";
 
@@ -21,6 +24,7 @@ const sections = [
 ] as const;
 
 export default function PackageEditorTabs({ packageId, active, canEdit = true }: Props) {
+    const staff = useAdmin();
     const base = `/admin/packages/${encodeURIComponent(packageId)}`;
     const visible = sections.filter(section => canEdit || !section.editOnly);
 
@@ -42,6 +46,9 @@ export default function PackageEditorTabs({ packageId, active, canEdit = true }:
                     </Link>
                 ))}
             </div>
+            {staff.permissions.includes("navigation.read") && staff.permissions.includes("packages.read") && (
+                <Link href={`/admin/navigation?package=${encodeURIComponent(packageId)}`} className="mt-2 inline-block rounded-lg px-3 py-2 text-sm font-medium text-blue-800 hover:bg-blue-50">Manage navigation assignments</Link>
+            )}
         </nav>
     );
 }

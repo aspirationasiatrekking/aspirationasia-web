@@ -30,6 +30,7 @@ from app.api.v1.public_package_gallery import (
 from app.api.v1.public_package_itinerary import (
     router as public_package_itinerary_router,
 )
+from app.api.v1.site_navigation import router as navigation_router
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -62,6 +63,7 @@ app.include_router(public_package_gallery_router)
 app.include_router(public_package_itinerary_router)
 app.include_router(admin_package_map_router)
 app.include_router(public_package_map_router)
+app.include_router(navigation_router)
 
 
 @app.get("/health")

@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { Timer } from "lucide-react";
 
 import Container from "@/components/ui/Container";
 import TripSearchForm from "@/components/home/TripSearchForm";
@@ -36,17 +35,6 @@ export default function HeroSection() {
 
       {/* Hero content */}
       <Container className="relative z-10 flex min-h-[380px] flex-col items-center justify-center py-10 text-center lg:min-h-[400px]">
-
-        {/* Deal countdown badge */}
-        <div className="mb-4 inline-flex items-center gap-3 rounded-full bg-[#c8102e] px-5 py-2 text-sm font-semibold shadow-md">
-          <Timer size={17} aria-hidden="true" />
-
-          <span>Deals Ends In</span>
-
-          <span className="font-bold tabular-nums">
-            00:00:00
-          </span>
-        </div>
 
         {/* Main headline */}
         <h1
