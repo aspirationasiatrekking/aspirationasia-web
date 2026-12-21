@@ -1,3 +1,4 @@
+from app.models.homepage import Homepage, HomepageMedia
 from app.models.package import Package
 from app.models.package_content import PackageContent
 from app.models.package_details import PackageDetails
@@ -18,6 +19,8 @@ from app.models.site_navigation import SiteNavigation
 from app.models.staff_account import StaffAccount
 
 __all__ = [
+    "Homepage",
+    "HomepageMedia",
     "Package",
     "PackageContent",
     "PackageDetails",

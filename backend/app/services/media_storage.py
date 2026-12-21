@@ -40,6 +40,15 @@ class MediaLocation:
         return f"packages/{self.package_id}/{self.kind.value}/{self.image_id}.webp"
 
 
+@dataclass(frozen=True, slots=True)
+class HomepageLocation:
+    image_id: UUID
+
+    @property
+    def key(self) -> str:
+        return f"homepage/{self.image_id}.webp"
+
+
 class S3MediaStorage:
     def __init__(
         self,
@@ -51,7 +60,7 @@ class S3MediaStorage:
 
     def upload(
         self,
-        location: MediaLocation,
+        location: MediaLocation | HomepageLocation,
         image: ProcessedImage,
     ) -> None:
         if image.content_type != "image/webp":
@@ -75,7 +84,7 @@ class S3MediaStorage:
 
     def download(
         self,
-        location: MediaLocation,
+        location: MediaLocation | HomepageLocation,
     ) -> bytes:
         try:
             response = self.client.get_object(
@@ -121,7 +130,7 @@ class S3MediaStorage:
 
     def delete(
         self,
-        location: MediaLocation,
+        location: MediaLocation | HomepageLocation,
     ) -> None:
         try:
             self.client.delete_object(

@@ -12,7 +12,7 @@ import {
     type ReactNode,
 } from "react";
 
-import { LayoutDashboard, Package, Network, Archive, Users, UserRound, CalendarDays, Settings, LogOut, MountainSnow, Menu, X, ExternalLink, ChevronRight, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, PanelsTopLeft, Package, Network, Archive, Users, UserRound, CalendarDays, Settings, LogOut, MountainSnow, Menu, X, ExternalLink, ChevronRight, ShieldCheck } from "lucide-react";
 
 import { AdminContext } from "./AdminContext";
 import { createClient } from "@/lib/supabase/client";
@@ -21,6 +21,7 @@ import type { StaffProfile } from "@/types/staff";
 const navigation = [
     { label: "Dashboard", href: "/admin", icon: LayoutDashboard, permission: "admin.access", group: "Overview" },
     { label: "Packages", href: "/admin/packages", icon: Package, permission: "packages.read", group: "Travel" },
+    { label: "Homepage CMS", href: "/admin/homepage", icon: PanelsTopLeft, permission: "homepage.read", group: "Travel" },
     { label: "Navigation & groups", href: "/admin/navigation", icon: Network, permission: "navigation.read", group: "Travel" },
     { label: "Archives", href: "/admin/archives", icon: Archive, permission: "packages.read", group: "Travel" },
     { label: "Bookings & reservations", href: "/admin/bookings", icon: CalendarDays, permission: "admin.access", group: "Operations" },

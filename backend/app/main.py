@@ -13,6 +13,7 @@ from app.api.v1.admin_package_itinerary import (
 from app.api.v1.admin_packages import (
     router as admin_packages_router,
 )
+from app.api.v1.homepage import router as homepage_router
 from app.api.v1.package_details import admin_router as admin_package_details_router
 from app.api.v1.package_details import public_router as public_package_details_router
 from app.api.v1.package_inclusions import (
@@ -64,6 +65,7 @@ app.include_router(public_package_itinerary_router)
 app.include_router(admin_package_map_router)
 app.include_router(public_package_map_router)
 app.include_router(navigation_router)
+app.include_router(homepage_router)
 
 
 @app.get("/health")
