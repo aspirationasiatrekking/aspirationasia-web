@@ -2,7 +2,7 @@ export const CURRENCIES = ["USD", "NPR", "EUR", "GBP", "AUD", "CAD", "INR"] as c
 export type Currency = typeof CURRENCIES[number];
 export type DepartureStatus = "available" | "guaranteed" | "sold_out" | "cancelled";
 export type PriceTier = { min_people: number; max_people: number; price_minor: number; sale_minor: number | null };
-export type Departure = { start_date: string; status: DepartureStatus; note: string };
+export type Departure = { start_date: string; status: DepartureStatus; note: string; remaining?: number | null };
 export type FAQ = { question: string; answer: string };
 export type PackageDetails = {
   currency: Currency;

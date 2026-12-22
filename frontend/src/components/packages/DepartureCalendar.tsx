@@ -39,7 +39,7 @@ export default function DepartureCalendar({ departures, selectedDate, onSelect, 
 
   const firstMonth = monthIndex(today);
   const lastMonth = Math.min(9998 * 12 + 11, Math.max(firstMonth + 60, ...departures.map(item => monthIndex(item.start_date))));
-  const month = Math.min(lastMonth, Math.max(firstMonth, cursor ?? firstMonth));
+  const month = Math.min(lastMonth, Math.max(firstMonth, cursor ?? (selection ? monthIndex(selection) : firstMonth)));
   const chosen = dates.get(selection);
   const validSelection = selection && selectable(selection, today, chosen);
   const selectedEnd = validSelection ? tripEndDate(selection, durationDays) : "";
@@ -61,7 +61,7 @@ export default function DepartureCalendar({ departures, selectedDate, onSelect, 
             const inSelectedRange = !!validSelection && isWithinTrip(date, selection, durationDays);
             const inHoverRange = !!hoverStart && isWithinTrip(date, hoverStart, durationDays);
             const end = date === selectedEnd || date === hoverEnd;
-            const status = entry ? labels[entry.status] : "Custom date";
+            const status = entry ? labels[entry.status] + (entry.remaining != null && entry.status !== "cancelled" ? ", " + entry.remaining + " seats remaining" : "") : "Custom date";
             return <button key={date} type="button" disabled={!enabled}
               aria-label={`${formatTravelDate(date)}, ${date < today ? "Past date" : status}${date === today ? ", today" : ""}${inSelectedRange ? ", part of selected trip" : ""}`}
               aria-pressed={active}
@@ -102,7 +102,7 @@ export default function DepartureCalendar({ departures, selectedDate, onSelect, 
       <p className="mt-3 text-xs text-slate-600">Blue shading shows the {durationDays}-day trip period; availability refers to departure start dates only.</p>
       <p className="mt-2 min-h-5 text-xs font-medium text-blue-800">{hoverStart && hoverEnd ? `Preview: ${formatTravelDate(hoverStart)} – ${formatTravelDate(hoverEnd)}` : "Choose a start date to see the trip period."}</p>
       <div aria-live="polite" className="mt-4 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
-        {validSelection ? <><strong>{formatTravelDate(selection)}{selectedEnd && selectedEnd !== selection ? ` – ${formatTravelDate(selectedEnd)}` : ""}</strong> · {durationDays} {durationDays === 1 ? "day" : "days"} · {chosen ? labels[chosen.status] : "Request availability"}{chosen?.note && <p className="mt-1">{chosen.note}</p>}</> : "Select an available date to continue."}
+        {validSelection ? <><strong>{formatTravelDate(selection)}{selectedEnd && selectedEnd !== selection ? ` – ${formatTravelDate(selectedEnd)}` : ""}</strong> · {durationDays} {durationDays === 1 ? "day" : "days"} · {chosen ? labels[chosen.status] : "Request availability"}{chosen?.remaining != null && <span> · {chosen.remaining} seats remaining</span>}{chosen?.note && <p className="mt-1">{chosen.note}</p>}</> : "Select an available date to continue."}
       </div>
     </section>
   );

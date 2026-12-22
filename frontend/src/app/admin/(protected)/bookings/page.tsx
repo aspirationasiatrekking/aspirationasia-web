@@ -1,7 +1,7 @@
-import OperationsModule from "@/components/admin/OperationsModule";
+import Bookings from "@/components/admin/operations/Bookings";
 
 export const instant = false;
 
 export default function Page() {
-  return <OperationsModule module="bookings"/>;
+  return <Bookings/>;
 }

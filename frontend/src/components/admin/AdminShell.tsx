@@ -24,8 +24,8 @@ const navigation = [
     { label: "Homepage CMS", href: "/admin/homepage", icon: PanelsTopLeft, permission: "homepage.read", group: "Travel" },
     { label: "Navigation & groups", href: "/admin/navigation", icon: Network, permission: "navigation.read", group: "Travel" },
     { label: "Archives", href: "/admin/archives", icon: Archive, permission: "packages.read", group: "Travel" },
-    { label: "Bookings & reservations", href: "/admin/bookings", icon: CalendarDays, permission: "admin.access", group: "Operations" },
-    { label: "Customers", href: "/admin/customers", icon: Users, permission: "admin.access", group: "Operations" },
+    { label: "Bookings & reservations", href: "/admin/bookings", icon: CalendarDays, permission: "bookings.read", group: "Operations" },
+    { label: "Customers", href: "/admin/customers", icon: Users, permission: "customers.read", group: "Operations" },
     { label: "Employees", href: "/admin/employees", icon: UserRound, permission: "staff.read", group: "Operations" },
     { label: "Settings", href: "/admin/settings", icon: Settings, permission: "admin.access", group: "Administration" },
 ] as const;
