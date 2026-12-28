@@ -33,6 +33,7 @@ from app.schemas.operations import (
     EmployeeLink,
     RequestDecision,
     ReservationRequest,
+    SuperAdminAssignment,
 )
 from app.schemas.package_details import PackageDetailsPublic
 from app.security.dependencies import get_current_staff
@@ -248,6 +249,50 @@ async def link_employee(request: Request, response: Response, staff: Staff, db: 
         payload.role,
         "active",
     )
+
+
+@router.get("/admin/operations/super-admin/eligibility")
+def super_admin_assignment_eligibility(response: Response, staff: Staff, db: DB):
+    staff_manager(db, staff)
+    response.headers.update(NO_STORE)
+    return {"eligible": True}
+
+
+@router.post("/admin/operations/super-admin/assign", status_code=201)
+async def assign_super_admin(
+    request: Request, response: Response, staff: Staff, db: DB
+):
+    staff_manager(db, staff)
+    response.headers.update(NO_STORE)
+    payload = await body(request, SuperAdminAssignment)
+
+    try:
+        result = db.scalar(
+            sa.text("SELECT app.assign_super_admin(:actor,:auth_id,:email,:name)"),
+            {
+                "actor": staff.staff_id,
+                "auth_id": payload.auth_user_id,
+                "email": payload.email,
+                "name": payload.name,
+            },
+        )
+        if result is None:
+            db.rollback()
+            raise fail(503, "Super Admin assignment unavailable.")
+        db.commit()
+        return {"status": "assigned"}
+    except IntegrityError as exc:
+        db.rollback()
+        if getattr(exc.orig, "sqlstate", None) == "23514":
+            raise fail(
+                422, "Target must be a confirmed, non-anonymous Auth user."
+            ) from exc
+        raise fail(409, "The Auth account is already linked.") from exc
+    except DBAPIError as exc:
+        db.rollback()
+        if getattr(exc.orig, "sqlstate", None) == "42501":
+            raise fail(403, "Super Admin assignment denied.") from exc
+        raise fail(503, "Super Admin assignment unavailable.") from exc
 
 
 @router.put("/admin/operations/employees/{employee_id}")

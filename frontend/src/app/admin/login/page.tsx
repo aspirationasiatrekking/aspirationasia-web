@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { MountainSnow, ShieldCheck } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -166,6 +167,12 @@ export default function AdminLoginPage() {
               {loading ? "Signing in..." : "Sign in"}
             </button>
           </form>
+
+          <p className="mt-4 text-center text-sm">
+            <Link href="/admin/forgot-password" className="text-sky-800 underline">
+              Forgot your password?
+            </Link>
+          </p>
 
           <div className="mt-6 flex items-center justify-center gap-2 border-t border-slate-200 pt-5">
             <ShieldCheck

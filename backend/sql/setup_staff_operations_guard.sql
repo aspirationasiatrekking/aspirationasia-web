@@ -10,7 +10,9 @@ SET search_path=pg_catalog,pg_temp AS $$
 $$;
 REVOKE ALL ON FUNCTION app_auth_guard.staff_identity_matches(uuid,text)
 FROM PUBLIC, anon, authenticated, service_role, aspiration_app, aspiration_migrator, aspiration_staff;
-GRANT EXECUTE ON FUNCTION app_auth_guard.staff_identity_matches(uuid,text) TO aspiration_staff;
+GRANT USAGE ON SCHEMA app_auth_guard TO aspiration_migrator;
+GRANT EXECUTE ON FUNCTION app_auth_guard.staff_identity_matches(uuid,text)
+TO aspiration_staff, aspiration_migrator;
 CREATE OR REPLACE FUNCTION app_auth_guard.is_staff_session_active(p_session_id uuid,p_user_id uuid)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path=pg_catalog,pg_temp AS $$

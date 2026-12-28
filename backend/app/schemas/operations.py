@@ -54,6 +54,12 @@ class EmployeeLink(Strict):
     role: RoleCode
 
 
+class SuperAdminAssignment(Strict):
+    auth_user_id: UUID
+    name: Name
+    email: Email
+
+
 class EmployeeChange(Strict):
     expected_updated_at: datetime
     name: Name

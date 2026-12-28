@@ -81,6 +81,56 @@ To onboard with no privileged Auth key in the app:
 Email delivery, password reset and Auth account deletion remain in Supabase.
 This editor manages application access, not Supabase Auth account deletion.
 
+## Separate Super Admin assignment and password recovery
+
+The ordinary employee form and `RoleCode` deliberately remain limited to
+non-Super-Admin roles. A separate Super Admin assignment action is shown only
+when the backend confirms that the signed-in, active Super Admin has
+`staff.read`, `staff.manage` and `roles.manage`. The endpoint also requires the
+existing verified `aal2` JWT and active, non-revoked session. It accepts only an
+Auth user ID, confirmed email and display name; it never accepts a role value.
+
+The database operation validates the target against `auth.users` in the same
+Supabase database/project as the active staff session, serializes assignments
+with employee linking, rejects duplicate Auth IDs or emails, and atomically
+creates the staff account, assigns exactly `super_admin`, and writes an audit
+record. It does not update existing Super Admin accounts. The ordinary
+`app.manage_employee` function remains unchanged and cannot assign that role.
+Role changes/removal of Super Admin are not provided; preserve at least one
+Super Admin before considering future role-management operations. The existing
+account owner remains Super Admin for this change; the possible later IT Admin
+demotion is intentionally not implemented.
+
+Before enabling recovery in Supabase, allow the exact production application
+URL ending in `/admin/recover` in Auth URL Configuration. Configure the
+Password Recovery email template to link
+`{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery`; `RedirectTo` uses
+the allow-listed URL supplied to Supabase's recovery request. The client
+consumes that token once, removes it from browser history, sets a new password,
+and requests global session revocation. Invalid, expired, or reused links
+cannot set a password. Public responses do not disclose whether an email
+belongs to an Auth user. Password recovery does not link a staff account or
+assign a role; the existing `aal2` and active-session checks still gate all
+staff endpoints.
+
+For the CEO's already-existing confirmed Auth account:
+
+1. Do not invite or create another Auth user. Use **Forgot your password?** on
+   `/admin/login` and enter the existing Auth email to send a recovery email.
+   The CEO must set a new private password directly through that one-time link;
+   never share, copy, or store the password or recovery URL.
+2. The CEO signs in with the new password and completes MFA enrollment or
+   verification. This alone does not grant application staff access.
+3. An eligible existing Super Admin opens Employees > Assign Super Admin,
+   reviews the exact Auth email and UUID, and confirms the action. The database
+   independently verifies the identity and does not alter the existing
+   Super Admin account.
+
+Deployments must apply migration `e6f4a1b29d07` and run the updated
+`backend/sql/setup_staff_operations_guard.sql` as the database owner before
+using this operation. This task did not run either against a database or
+trigger a production recovery email.
+
 ## Customer and booking workflow
 
 Website: open a published trip, select a departure and group size, click

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Plus } from "lucide-react";
 import { useAdmin } from "@/components/admin/AdminContext";
 import { AdminPage, primary, secondary } from "@/components/admin/admin-ui";
@@ -17,6 +17,19 @@ export default function Employees(){
   const {data,error,loading}=useList<Employee>(`employees?offset=${offset}&search=${encodeURIComponent(search)}`,revision,canRead);
   const [draft,setDraft]=useState<Draft|null>(null),[selected,setSelected]=useState<Employee|null>(null);
   const [problem,setProblem]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
+  const [assignmentEligibility,setAssignmentEligibility]=useState<{staffId:string;allowed:boolean}|null>(null);
+  const [showSuperAdminForm,setShowSuperAdminForm]=useState(false);
+  const [superAdminDraft,setSuperAdminDraft]=useState({name:"",email:"",auth_user_id:""});
+  const [superAdminBusy,setSuperAdminBusy]=useState(false);
+  const canAssignSuperAdmin=canEdit&&assignmentEligibility?.staffId===staff.id&&assignmentEligibility.allowed;
+  useEffect(()=>{
+    if(!canEdit)return;
+    let active=true;
+    void request<{eligible:boolean}>("super-admin/eligibility").then(result=>{
+      if(active)setAssignmentEligibility({staffId:staff.id,allowed:result.eligible});
+    }).catch(()=>{if(active)setAssignmentEligibility({staffId:staff.id,allowed:false});});
+    return ()=>{active=false;};
+  },[canEdit,staff.id]);
   function open(row:Employee|null){
     setSelected(row);setProblem("");setNotice("");
     setDraft(row?{...blank,name:row.display_name,email:row.email,role:(row.roles?.find(r=>r in roles)??"employee") as RoleCode,status:row.status==="disabled"?"disabled":"active"}:{...blank});
@@ -30,9 +43,30 @@ export default function Employees(){
       setDraft(null);setNotice(selected?"Employee updated. A fresh sign-in is required.":"Verified employee linked. They can now sign in and complete MFA.");setRevision(v=>v+1);
     }catch(e){setProblem(e instanceof Error?e.message:"Unable to save employee.");}finally{setBusy(false);}
   }
+  async function assignSuperAdmin(e:FormEvent){
+    e.preventDefault();if(superAdminBusy)return;
+    const identity=`${superAdminDraft.name} <${superAdminDraft.email}> (${superAdminDraft.auth_user_id})`;
+    if(!window.confirm(`Assign the protected Super Admin role to this Auth identity?\n\n${identity}`))return;
+    setSuperAdminBusy(true);setProblem("");setNotice("");
+    try{
+      await request("super-admin/assign","POST",superAdminDraft);
+      setSuperAdminDraft({name:"",email:"",auth_user_id:""});
+      setShowSuperAdminForm(false);
+      setNotice("A separate Super Admin account was assigned. The existing Super Admin account was not changed.");
+      setRevision(v=>v+1);
+    }catch(e){setProblem(e instanceof Error?e.message:"Unable to assign Super Admin.");}finally{setSuperAdminBusy(false);}
+  }
   if(!canRead)return <AdminPage title="Employees"><p>Staff read permission required.</p></AdminPage>;
-  return <AdminPage title="Employees" description="Manage individual staff access and role assignments." actions={canEdit&&<button className={primary} onClick={()=>open(null)}><Plus size={17}/>Link employee</button>}>
+  return <AdminPage title="Employees" description="Manage ordinary employee access separately from protected Super Admin assignment." actions={<>{canAssignSuperAdmin&&<button className={secondary} onClick={()=>setShowSuperAdminForm(v=>!v)}>Assign Super Admin</button>}{canEdit&&<button className={primary} onClick={()=>open(null)}><Plus size={17}/>Link employee</button>}</>}>
     <Feedback error={problem||error} notice={notice}/>
+    {showSuperAdminForm&&canAssignSuperAdmin&&<Editor title="Assign a separate Super Admin account" onClose={()=>{if(!superAdminBusy)setShowSuperAdminForm(false);}}>
+      <p className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">This permanently grants the protected Super Admin role to a confirmed Supabase Auth identity. This is separate from ordinary employee linking. No password is needed or accepted.</p>
+      <form onSubmit={assignSuperAdmin} className="space-y-4"><fieldset disabled={superAdminBusy} className="grid gap-4 sm:grid-cols-2">
+        <Field label="Display name"><input required maxLength={120} className={input} value={superAdminDraft.name} onChange={e=>setSuperAdminDraft({...superAdminDraft,name:e.target.value})}/></Field>
+        <Field label="Confirmed Auth email"><input type="email" required maxLength={254} className={input} value={superAdminDraft.email} onChange={e=>setSuperAdminDraft({...superAdminDraft,email:e.target.value})}/></Field>
+        <Field label="Supabase Auth user ID"><input required pattern="[0-9a-fA-F-]{36}" className={input} value={superAdminDraft.auth_user_id} onChange={e=>setSuperAdminDraft({...superAdminDraft,auth_user_id:e.target.value})}/></Field>
+      </fieldset><button disabled={superAdminBusy} className={primary}>{superAdminBusy?"Assigning…":"Review and assign Super Admin"}</button></form>
+    </Editor>}
     {draft&&<Editor title={selected?"Edit employee":"Link verified Supabase user"} onClose={()=>{if(!busy)setDraft(null);}}>
       {!selected&&<p className="mb-4 rounded-lg bg-blue-50 p-3 text-sm text-blue-900">Invite the employee in Supabase Authentication → Users, have them verify their email and set a password, then paste their Auth user ID here. Never share administrator credentials.</p>}
       <form onSubmit={save} className="space-y-4"><fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2">

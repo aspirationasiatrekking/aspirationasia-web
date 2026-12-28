@@ -8,6 +8,10 @@ const lists=new Set(["employees","customers","bookings","requests","capacity","s
 const reject=(detail:string,status:number)=>Response.json({detail},{status,headers});
 
 function allowed(parts:string[],method:string) {
+  if(parts.length===2 && parts[0]==="super-admin") {
+    return (parts[1]==="eligibility" && method==="GET") ||
+      (parts[1]==="assign" && method==="POST");
+  }
   if(parts.length===1 && lists.has(parts[0])) return method==="GET" ||
     (method==="POST" && ["employees","customers","bookings"].includes(parts[0])) ||
     (method==="PUT" && parts[0]==="capacity");
