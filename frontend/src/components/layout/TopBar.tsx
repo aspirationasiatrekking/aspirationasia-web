@@ -5,6 +5,7 @@ import {
   Mail,
   MapPin,
   MessageCircle,
+  UserRound,
 } from "lucide-react";
 
 import Container from "@/components/ui/Container";
@@ -34,7 +35,7 @@ export default function TopBar() {
         <div className="hidden items-center divide-x divide-border lg:flex">
 
           {/* Combined phone and WhatsApp */}
-          <div className="flex items-center gap-3 px-6">
+          <div className="flex items-center gap-3 px-4">
             <Phone
               size={20}
               className="shrink-0 text-primary"
@@ -71,7 +72,7 @@ export default function TopBar() {
           {/* Email */}
           <a
             href={`mailto:${siteConfig.contact.email.reservations}`}
-            className="flex items-center gap-3 px-6 transition-colors hover:text-secondary"
+            className="flex items-center gap-3 px-4 transition-colors hover:text-secondary"
           >
             <Mail
               size={20}
@@ -91,7 +92,7 @@ export default function TopBar() {
           </a>
 
           {/* Office location */}
-          <div className="flex items-center gap-3 pl-6">
+          <div className="flex items-center gap-3 px-4">
             <MapPin
               size={20}
               className="shrink-0 text-primary"
@@ -108,10 +109,17 @@ export default function TopBar() {
               </p>
             </div>
           </div>
+          <Link href="/account" className="flex items-center gap-2 pl-4 text-xs font-semibold text-primary hover:underline">
+            <UserRound size={20} aria-hidden="true" />
+            My account
+          </Link>
         </div>
 
         {/* Mobile contact shortcuts */}
-        <div className="flex items-center gap-3 lg:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
+          <Link href="/account" aria-label="My account" className="flex size-10 items-center justify-center rounded-full bg-surface text-primary">
+            <UserRound size={19} aria-hidden="true" />
+          </Link>
           <a
             href={siteConfig.contact.phone.href}
             aria-label="Call Aspiration Asia"

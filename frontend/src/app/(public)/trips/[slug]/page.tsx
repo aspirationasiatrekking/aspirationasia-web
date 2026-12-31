@@ -68,7 +68,7 @@ async function PackageContent({
         packageTitle={packageData.title}
       />
 
-      <PackageBookingLayout details={details} title={packageData.title} durationDays={packageData.duration_value}>
+      <PackageBookingLayout slug={slug} details={details} title={packageData.title} durationDays={packageData.duration_value}>
         <PackageOverview
           content={packageData.content}
         />

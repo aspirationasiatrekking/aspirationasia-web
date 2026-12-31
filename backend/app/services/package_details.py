@@ -3,6 +3,7 @@ from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import select, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models import Package, PackageDetails
@@ -105,6 +106,16 @@ def save_admin(
         result = admin_result(package_id, row)
         db.commit()
         return result
+    except IntegrityError as exc:
+        db.rollback()
+        if (
+            getattr(getattr(exc.orig, "diag", None), "constraint_name", None)
+            == "ck_managed_departures"
+        ):
+            raise DetailsConflictError(
+                "Managed departures must stay listed. Manage them in Bookings & reservations."
+            ) from exc
+        raise
     except Exception:
         db.rollback()
         raise

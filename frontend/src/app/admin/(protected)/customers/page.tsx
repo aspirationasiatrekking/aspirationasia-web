@@ -1,7 +1,7 @@
-import OperationsModule from "@/components/admin/OperationsModule";
+import Customers from "@/components/admin/operations/Customers";
 
 export const instant = false;
 
 export default function Page() {
-  return <OperationsModule module="customers"/>;
+  return <Customers/>;
 }

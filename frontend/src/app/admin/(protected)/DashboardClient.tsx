@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Archive, CalendarDays, CircleDollarSign, FileText, Globe, Package, Plus, Users, TrendingUp } from "lucide-react";
+import { ArrowUpRight, Archive, FileText, Globe, Package, Plus, TrendingUp } from "lucide-react";
 import { useAdmin } from "@/components/admin/AdminContext";
+import OperationsOverview from "@/components/admin/operations/OperationsOverview";
 import { AdminPage, PackageStatusBadge, formatAdminDate, panel, primary, secondary } from "@/components/admin/admin-ui";
 import type { AdminPackageList, AdminPackage, PackageStatus } from "@/types/admin-package";
 
@@ -73,17 +74,13 @@ export default function AdminDashboardPage() {
           </Link>)}
         </div>
       </>}
+      <OperationsOverview/>
       <div className="mt-5 grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <section className={`${panel} p-5 sm:p-6`}>
           <header className="flex flex-wrap items-start justify-between gap-2">
             <div><h2 className="font-semibold text-slate-900">Revenue overview</h2><p className="mt-1 text-xs text-slate-500">Payments received by month</p></div>
             <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs text-slate-600">Not connected</span>
           </header>
-          <div className="mt-5 grid grid-cols-3 divide-x divide-slate-200 rounded-xl bg-slate-50 py-4">
-            {[{ label: "Revenue", icon: CircleDollarSign }, { label: "Bookings", icon: CalendarDays }, { label: "Customers", icon: Users }].map(({ label, icon: Metric }) => {
-              return <div key={label} className="min-w-0 px-3 sm:px-4"><Metric size={17} className="mb-2 text-slate-400"/><p className="text-xs text-slate-500">{label}</p><p className="mt-1 text-xl font-semibold text-slate-700">—</p></div>;
-            })}
-          </div>
           <div className="relative mt-5 flex h-40 items-center justify-center overflow-hidden rounded-xl border border-slate-100 bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_39px,#e2e8f0_39px,#e2e8f0_40px)]">
             <div className="max-w-xs rounded-xl border border-slate-200 bg-white p-4 text-center shadow-sm"><TrendingUp size={22} className="mx-auto text-blue-700"/><p className="mt-2 text-sm font-medium text-slate-800">Revenue tracking is not set up</p><p className="mt-1 text-xs leading-5 text-slate-500">Booking and payment records will populate this chart.</p></div>
           </div>
@@ -106,15 +103,7 @@ export default function AdminDashboardPage() {
             <PackageStatusBadge status={pkg.status}/><ArrowUpRight size={15} className="hidden shrink-0 text-slate-400 sm:block"/>
           </Link>)}</div> : <p className="p-8 text-center text-sm text-slate-500">{loading ? "Loading packages…" : error ? "Package data unavailable." : "No active packages yet."}</p>}
         </section>}
-        <section className={`${panel} p-5 sm:p-6`}>
-          <h2 className="font-semibold text-slate-900">Top packages</h2>
-          <p className="mt-1 text-xs text-slate-500">Ranked by confirmed bookings</p>
-          <div className="flex min-h-44 flex-col items-center justify-center gap-3 text-center">
-            <span className="flex size-12 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><TrendingUp size={24}/></span>
-            <p className="max-w-xs text-sm text-slate-500">Package rankings will be available once booking records are connected.</p>
-          </div>
-          <Link href="/admin/bookings" className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 hover:underline">Bookings & reservations <ArrowUpRight size={15}/></Link>
-        </section>
+
       </div>
     </AdminPage>
   );

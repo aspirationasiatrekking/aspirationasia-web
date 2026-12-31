@@ -1,0 +1,10 @@
+export type RoleCode="employee"|"manager"|"sales_agent"|"content_editor"|"accountant";
+export const roles:Record<RoleCode,string>={employee:"Employee",manager:"Operations manager",sales_agent:"Sales agent",content_editor:"Content editor",accountant:"Accountant (read only)"};
+export type Employee={id:string;display_name:string;email:string;status:"active"|"disabled"|"pending";roles:string[]|null;created_at:string;updated_at:string};
+export type Customer={id:string;name:string;email:string;phone:string;country:string;notes:string;version:number;booking_count:number;created_at:string};
+export type BookingStatus="pending"|"confirmed"|"in_progress"|"completed"|"cancelled";
+export type Booking={id:string;customer_id:string;customer_name:string;customer_email:string;package_id:string;package_title:string;start_date:string;end_date:string;people:number;departure_kind:"fixed"|"private";currency:string;unit_minor:number|null;source:string;notes:string;status:BookingStatus;version:number;created_at:string};
+export type ReservationRequest={id:string;package_title:string;name:string;email:string;phone:string;country:string;start_date:string;people:number;message:string;status:"pending"|"accepted"|"declined";created_at:string};
+export type Capacity={package_id:string;package_title:string;start_date:string;capacity:number|null;occupied:number;status:"available"|"guaranteed"|"sold_out"|"cancelled";note:string};
+export type Page<T>={items:T[];total:number;limit:number;offset:number};
+export type Summary={customers?:number;statuses?:Record<string,number>;pending_requests?:number;top_packages?:{title:string;count:number}[]};
