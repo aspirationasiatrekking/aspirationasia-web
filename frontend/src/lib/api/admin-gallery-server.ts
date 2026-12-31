@@ -1,5 +1,6 @@
 import "server-only";
 
+import { MAX_IMAGE_UPLOAD_BYTES } from "@/lib/image-upload";
 import { createClient } from "@/lib/supabase/server";
 
 type GalleryAction =
@@ -10,7 +11,6 @@ type GalleryAction =
   | "delete"
   | "file";
 
-const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const MAX_JSON_BYTES = 16 * 1024;
 
@@ -324,7 +324,7 @@ export async function galleryRequest(
       }
 
       const maxBytes = isUpload
-        ? MAX_UPLOAD_BYTES
+        ? MAX_IMAGE_UPLOAD_BYTES
         : MAX_JSON_BYTES;
 
       const rawLength =

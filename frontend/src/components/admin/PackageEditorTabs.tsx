@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BadgeDollarSign, ClipboardList, FileText, Images, ListChecks, Map, Milestone, Send } from "lucide-react";
 
-type PackageTab = "basic" | "overview" | "gallery" | "itinerary" | "inclusions" | "map" | "details" | "status";
+export type PackageTab = "basic" | "overview" | "gallery" | "itinerary" | "inclusions" | "map" | "details" | "status";
 
 type Props = {
     packageId: string;
@@ -19,6 +19,11 @@ const sections = [
     { key: "details", label: "Pricing & dates", path: "details", icon: BadgeDollarSign, editOnly: false },
     { key: "status", label: "Publishing", path: "status", icon: Send, editOnly: false },
 ] as const;
+
+export function getNextSection(packageId: string, active: PackageTab) {
+    const next = sections[sections.findIndex(section => section.key === active) + 1];
+    return next && { label: next.label, href: `/admin/packages/${encodeURIComponent(packageId)}/${next.path}` };
+}
 
 export default function PackageEditorTabs({ packageId, active, canEdit = true }: Props) {
     const base = `/admin/packages/${encodeURIComponent(packageId)}`;

@@ -1,5 +1,6 @@
 "use client";
 import PackageEditorTabs from "@/components/admin/PackageEditorTabs";
+import { useGoToNextSection } from "@/components/admin/PackageNextSection";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowLeft } from "lucide-react";
@@ -17,6 +18,7 @@ export default function EditPackageClient({
     packageId,
 }: EditPackageProps) {
     const staff = useAdmin();
+    const goToNextSection = useGoToNextSection(packageId, "basic");
 
     const canEdit =
         staff.permissions.includes("packages.read") &&
@@ -160,6 +162,7 @@ export default function EditPackageClient({
             setTitle(updated.title);
             setDuration(String(updated.duration_value));
             setNotice("Basic information saved.");
+            goToNextSection();
         } catch {
             setError(
                 "Unable to confirm the update. Reload this editor to verify before retrying."
@@ -365,7 +368,7 @@ export default function EditPackageClient({
                         disabled={saving || !hasChanges}
                         className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50"
                     >
-                        {saving ? "Saving..." : "Save changes"}
+                        {saving ? "Saving..." : "Save & continue"}
                     </button>
                 </div>
             </form>

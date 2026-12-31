@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ClipboardEvent } from "react";
 import { ArrowDown, ArrowLeft, ArrowUp, CheckCircle2, Eye, Plus, Trash2, XCircle } from "lucide-react";
 import { useAdmin } from "@/components/admin/AdminContext";
 import PackageEditorTabs from "@/components/admin/PackageEditorTabs";
+import { useGoToNextSection } from "@/components/admin/PackageNextSection";
 import type { AdminPackageList } from "@/types/admin-package";
 import type { InclusionGroup, PackageInclusions, PackageInclusionsAdmin } from "@/types/package-inclusions";
 
@@ -60,6 +61,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 
 export default function PackageInclusionsClient({ packageId }: { packageId: string }) {
   const staff = useAdmin();
+  const goToNextSection = useGoToNextSection(packageId, "inclusions");
   const canRead = staff.permissions.includes("packages.read");
   const [pkg, setPkg] = useState<Package | null>(null);
   const [saved, setSaved] = useState<PackageInclusionsAdmin | null>(null);
@@ -163,6 +165,7 @@ export default function PackageInclusionsClient({ packageId }: { packageId: stri
       setSaved(result);
       setState(editorState(result));
       setNotice("Inclusions and exclusions saved.");
+      goToNextSection();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to save. Refresh and verify before retrying.");
     } finally {
@@ -255,7 +258,7 @@ export default function PackageInclusionsClient({ packageId }: { packageId: stri
         </div>
         <div className="flex gap-2">
           <button type="button" className={button} disabled={saving || !dirty} onClick={() => { setState(editorState(saved)); setError(""); setNotice(""); }}>Discard changes</button>
-          <button type="button" className={primary} disabled={saving || !dirty || !valid} onClick={() => void save()}>{saving ? "Saving…" : "Save both sections"}</button>
+          <button type="button" className={primary} disabled={saving || !dirty || !valid} onClick={() => void save()}>{saving ? "Saving…" : "Save both & continue"}</button>
         </div>
       </div>}
     </main>

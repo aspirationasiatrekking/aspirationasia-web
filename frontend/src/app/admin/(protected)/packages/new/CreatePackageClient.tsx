@@ -89,7 +89,8 @@ export default function CreatePackageClient() {
 
             const canEdit = staff.permissions.includes("packages.read") &&
                 staff.permissions.includes("packages.update");
-            const section = canEdit ? "edit" : "status";
+            // The form above is the basic information, so continue with the overview.
+            const section = canEdit ? "content" : "status";
             router.replace(staff.permissions.includes("packages.read")
                 ? `/admin/packages/${encodeURIComponent(data.id)}/${section}`
                 : "/admin/packages");

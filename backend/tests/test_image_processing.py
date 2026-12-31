@@ -117,6 +117,22 @@ def test_upload_size_limit(monkeypatch):
         process_image(original)
 
 
+def test_upload_limit_is_3_mib():
+    assert image_processing.MAX_UPLOAD_BYTES == 3 * 1024 * 1024
+
+    # Trailing bytes after the JPEG data let the file hit an exact size.
+    original = create_image()
+    at_limit = original.ljust(3 * 1024 * 1024, b"\0")
+
+    assert process_image(at_limit).width == 800
+
+    with pytest.raises(
+        ImageProcessingError,
+        match="maximum upload size",
+    ):
+        process_image(at_limit + b"\0")
+
+
 def test_dimension_limit(monkeypatch):
     original = create_image(size=(200, 100))
 

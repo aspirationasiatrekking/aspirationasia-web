@@ -4,7 +4,7 @@ from struct import error as StructError
 
 from PIL import Image, ImageOps
 
-MAX_UPLOAD_BYTES = 15 * 1024 * 1024
+MAX_UPLOAD_BYTES = 3 * 1024 * 1024
 MAX_INPUT_PIXELS = 36_000_000
 MAX_INPUT_DIMENSION = 12_000
 

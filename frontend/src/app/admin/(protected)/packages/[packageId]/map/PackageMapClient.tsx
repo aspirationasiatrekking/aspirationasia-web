@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Eye, Upload, Trash2, Save } from "lucide-react";
 import { useAdmin } from "@/components/admin/AdminContext";
 import PackageEditorTabs from "@/components/admin/PackageEditorTabs";
+import { ContinueToNextSection, useGoToNextSection } from "@/components/admin/PackageNextSection";
+import { MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MIB } from "@/lib/image-upload";
 import PackageMap from "@/components/packages/PackageMap";
 import type { AdminPackageList } from "@/types/admin-package";
 import type { PackageMapAdmin } from "@/types/package-map";
@@ -26,6 +28,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 
 export default function PackageMapClient({ packageId }: { packageId: string }) {
   const staff = useAdmin();
+  const goToNextSection = useGoToNextSection(packageId, "map");
   const canRead = staff.permissions.includes("packages.read");
   const [pkg, setPkg] = useState<Package | null>(null);
   const [map, setMap] = useState<PackageMapAdmin | null>(null);
@@ -74,7 +77,7 @@ export default function PackageMapClient({ packageId }: { packageId: string }) {
 
   async function upload(file: File) {
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) { setError("Choose a JPEG, PNG or WebP image."); return; }
-    if (!file.size || file.size > 15 * 1024 * 1024) { setError("Choose an image no larger than 15 MB."); return; }
+    if (!file.size || file.size > MAX_IMAGE_UPLOAD_BYTES) { setError(`Choose an image no larger than ${MAX_IMAGE_UPLOAD_MIB} MiB.`); return; }
     if (map && !window.confirm("Replace the current trip map? Unsaved alternative text will be discarded.")) return;
     await run(async () => {
       const result = await request<PackageMapAdmin>(mapBase + (map ? `?expected_id=${map.id}` : ""), { method: "POST", body: file, headers: { "Content-Type": file.type } });
@@ -103,7 +106,7 @@ export default function PackageMapClient({ packageId }: { packageId: string }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold text-slate-900">Route map</h2>
-            <p className="mt-1 text-sm text-slate-500">{canEdit ? "Upload a JPEG, PNG or WebP map (up to 15 MB)." : "This map is read-only."}</p>
+            <p className="mt-1 text-sm text-slate-500">{canEdit ? `Upload a JPEG, PNG or WebP map (up to ${MAX_IMAGE_UPLOAD_MIB} MiB).` : "This map is read-only."}</p>
           </div>
           {canEdit && <>
             <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={event => {
@@ -123,7 +126,8 @@ export default function PackageMapClient({ packageId }: { packageId: string }) {
             <button type="button" className={primary} disabled={!dirty || busy} onClick={() => void run(async () => {
               applyMap(await request<PackageMapAdmin>(mapBase + "/" + map.id, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ alt_text: alt }) }));
               setNotice("Alternative text saved.");
-            })}><Save size={16} /> Save text</button>
+              goToNextSection();
+            })}><Save size={16} /> Save text & continue</button>
             <button type="button" className={button + " text-red-700"} disabled={busy} onClick={() => {
               if (window.confirm("Remove this trip map?")) void run(async () => {
                 await request(mapBase + "/" + map.id, { method: "DELETE" }); applyMap(null); setNotice("Trip map removed.");
@@ -132,6 +136,7 @@ export default function PackageMapClient({ packageId }: { packageId: string }) {
           </div>}
         </> : <div className="mt-6 rounded-lg border border-dashed border-slate-300 p-14 text-center text-sm text-slate-500">No trip map uploaded.</div>}
       </section>
+      {canEdit && <ContinueToNextSection packageId={packageId} active="map" />}
     </main>
   );
 }

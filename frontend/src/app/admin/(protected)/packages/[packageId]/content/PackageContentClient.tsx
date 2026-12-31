@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import type { JSONContent } from "@tiptap/core";
 import PackageEditorTabs from "@/components/admin/PackageEditorTabs";
+import { useGoToNextSection } from "@/components/admin/PackageNextSection";
 import {
     ArrowLeft,
     ArrowUp,
@@ -81,6 +82,7 @@ export default function PackageContentClient({
     packageId: string;
 }) {
     const staff = useAdmin();
+    const goToNextSection = useGoToNextSection(packageId, "overview");
 
     const canEdit =
         staff.permissions.includes("packages.read") &&
@@ -336,6 +338,7 @@ export default function PackageContentClient({
             }
 
             setSuccess("Package content saved successfully.");
+            goToNextSection();
         } catch {
             setError(
                 "Unable to confirm the save. Verify your content before retrying."
@@ -686,7 +689,7 @@ export default function PackageContentClient({
                         disabled={saving || wordCount > 80}
                         className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50"
                     >
-                        {saving ? "Saving..." : "Save content"}
+                        {saving ? "Saving..." : "Save & continue"}
                     </button>
                 </div>
             </form>

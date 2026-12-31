@@ -6,7 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowUp, Eye, Plus, Trash2, Upload } from "lucide-react";
 import { useAdmin } from "@/components/admin/AdminContext";
 import PackageEditorTabs from "@/components/admin/PackageEditorTabs";
+import { ContinueToNextSection } from "@/components/admin/PackageNextSection";
 import RichTextEditor from "@/components/admin/RichTextEditor";
+import { MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MIB } from "@/lib/image-upload";
 import { FACT_ICONS } from "@/components/packages/PackageOverview";
 import type { AdminPackageList } from "@/types/admin-package";
 import type { Itinerary, ItineraryDay, ItineraryFields, ItineraryImage } from "@/types/package-itinerary";
@@ -256,7 +258,7 @@ export default function PackageItineraryClient({ packageId }: { packageId: strin
                     const files = Array.from(event.target.files ?? []); event.target.value = "";
                     if (!files.length) return;
                     if (files.length > data.max_images_per_day - selected.images.length) { setError("Too many images selected."); return; }
-                    if (files.some(f => f.size > 15 * 1024 * 1024)) { setError("Each image must be at most 15 MiB."); return; }
+                    if (files.some(f => f.size > MAX_IMAGE_UPLOAD_BYTES)) { setError(`Each image must be at most ${MAX_IMAGE_UPLOAD_MIB} MiB.`); return; }
                     void run(async () => {
                       const images = [...selected.images];
                       for (const file of files) {
@@ -290,6 +292,7 @@ export default function PackageItineraryClient({ packageId }: { packageId: strin
           </> : <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center"><h2 className="font-semibold text-slate-800">Build the trip day by day</h2><p className="mt-2 text-sm text-slate-500">Add a day to start the itinerary.</p></div>}
         </div>
       </div>
+      {canEdit && <ContinueToNextSection packageId={packageId} active="itinerary" canLeave={() => !busy && permitLeave()} />}
     </main>
   );
 }

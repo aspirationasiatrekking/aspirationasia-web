@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, Eye, Plus, Save, Trash2 } from "lucide-react";
 import { useAdmin } from "@/components/admin/AdminContext";
 import PackageEditorTabs from "@/components/admin/PackageEditorTabs";
+import { useGoToNextSection } from "@/components/admin/PackageNextSection";
 import { useKathmanduDate } from "@/components/packages/DepartureCalendar";
 import { editorRequest } from "@/lib/api/package-editor-client";
 import type { AdminPackage } from "@/types/admin-package";
@@ -41,6 +42,7 @@ function replace<T>(items: T[], index: number, value: T): T[] {
 
 export default function PackageDetailsClient({ packageId }: { packageId: string }) {
   const staff = useAdmin();
+  const goToNextSection = useGoToNextSection(packageId, "details");
   const today = useKathmanduDate();
   const canRead = staff.permissions.includes("packages.read");
   const [pkg, setPkg] = useState<AdminPackage | null>(null);
@@ -100,6 +102,7 @@ export default function PackageDetailsClient({ packageId }: { packageId: string 
         body: JSON.stringify({ ...form, prices, version: saved.version }),
       });
       setSaved(result); setForm(formState(result)); setNotice("Package details saved.");
+      goToNextSection();
     } catch (err) { setError(err instanceof Error ? err.message : "Unable to save details."); }
     finally { setBusy(false); pending.current = false; }
   }
@@ -160,7 +163,7 @@ export default function PackageDetailsClient({ packageId }: { packageId: string 
         </fieldset>
         {error && <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800">{error}</p>}
         {notice && <p role="status" className="rounded-md bg-green-50 p-3 text-sm text-green-800">{notice}</p>}
-        {canEdit && <div className="sticky bottom-0 flex items-center justify-between gap-3 rounded-t-xl border border-slate-200 bg-white p-4"><span className="text-sm text-slate-500">{dirty ? "Unsaved changes" : "All changes saved"}</span><button type="submit" disabled={!dirty || busy} className={primary}><Save size={16}/> {busy ? "Saving..." : "Save details"}</button></div>}
+        {canEdit && <div className="sticky bottom-0 flex items-center justify-between gap-3 rounded-t-xl border border-slate-200 bg-white p-4"><span className="text-sm text-slate-500">{dirty ? "Unsaved changes" : "All changes saved"}</span><button type="submit" disabled={!dirty || busy} className={primary}><Save size={16}/> {busy ? "Saving..." : "Save & continue"}</button></div>}
       </form>
     </main>
   );

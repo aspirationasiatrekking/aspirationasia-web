@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import PackageEditorTabs from "@/components/admin/PackageEditorTabs";
+import { ContinueToNextSection } from "@/components/admin/PackageNextSection";
 import {
     useEffect,
     useRef,
@@ -21,6 +22,7 @@ import {
 } from "lucide-react";
 
 import { useAdmin } from "@/components/admin/AdminContext";
+import { MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MIB } from "@/lib/image-upload";
 
 import type {
     AdminPackageList,
@@ -33,8 +35,6 @@ import type {
 
 
 type AdminPackage = AdminPackageList["items"][number];
-
-const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 
 const ALLOWED_TYPES = new Set([
     "image/jpeg",
@@ -300,10 +300,10 @@ export default function PackageGalleryClient({
 
                     if (
                         file.size === 0 ||
-                        file.size > MAX_UPLOAD_BYTES
+                        file.size > MAX_IMAGE_UPLOAD_BYTES
                     ) {
                         problems.push(
-                            `${file.name}: invalid file size or exceeds 15 MiB.`
+                            `${file.name}: invalid file size or exceeds ${MAX_IMAGE_UPLOAD_MIB} MiB.`
                         );
 
                         continue;
@@ -648,7 +648,7 @@ export default function PackageGalleryClient({
                     </h3>
 
                     <p className="mt-1 text-sm text-slate-500">
-                        JPG, PNG or WebP · Up to 15 MiB each
+                        JPG, PNG or WebP · Up to {MAX_IMAGE_UPLOAD_MIB} MiB each
                     </p>
 
                     <p className="mt-1 text-xs text-slate-400">
@@ -963,6 +963,8 @@ export default function PackageGalleryClient({
                     </div>
                 </>
             )}
+
+            {canEdit && <ContinueToNextSection packageId={packageId} active="gallery" canLeave={() => !isBusy} />}
         </main>
     );
 }
