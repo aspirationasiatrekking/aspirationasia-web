@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Eye, GripVertical, ImagePlus, Plus, Save, Send, Trash2 } from "lucide-react";
 import { useAdmin } from "@/components/admin/AdminContext";
 import { AdminPage, panel, primary, secondary } from "@/components/admin/admin-ui";
+import { MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MIB } from "@/lib/image-upload";
 import HomepageView from "@/components/home/HomepageView";
 import HomepageReviewsEditor from "@/components/home/HomepageReviewsEditor";
 import {
@@ -146,7 +147,7 @@ export default function HomepageClient({navigation}:{navigation:PublicNavigation
   }
   async function upload(file:File):Promise<string|null> {
     if(!editing)return null;
-    if(file.size>15*1024*1024 || !["image/jpeg","image/png","image/webp",""].includes(file.type)){setError("Choose a JPG, PNG or WebP up to 15 MB.");return null;}
+    if(file.size>MAX_IMAGE_UPLOAD_BYTES || !["image/jpeg","image/png","image/webp",""].includes(file.type)){setError(`Choose a JPG, PNG or WebP up to ${MAX_IMAGE_UPLOAD_MIB} MiB.`);return null;}
     setBusy(true);setError("");
     try {
       const item=await request<HomepageMedia>("/media",{method:"POST",headers:{"Content-Type":file.type||"application/octet-stream"},body:file});

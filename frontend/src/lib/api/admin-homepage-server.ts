@@ -1,4 +1,5 @@
 import "server-only";
+import { MAX_IMAGE_UPLOAD_BYTES } from "@/lib/image-upload";
 import { createClient } from "@/lib/supabase/server";
 import { ProxyError, readBoundedBody } from "./admin-gallery-server";
 
@@ -46,7 +47,7 @@ export async function homepageRequest(request: Request, parts: string[]) {
         type = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
         if ((request.headers.get("content-encoding") ?? "identity").toLowerCase() !== "identity" ||
             (kind === "upload" ? !formats.has(type ?? "") : type !== "application/json")) return reject("Unsupported request format.", 415);
-        const limit = kind === "upload" ? 15 * 1024 * 1024 : 262144;
+        const limit = kind === "upload" ? MAX_IMAGE_UPLOAD_BYTES : 262144;
         const size = request.headers.get("content-length");
         if (size !== null && !/^\d{1,16}$/.test(size)) return reject("Invalid content length.", 400);
         if (size !== null && Number(size) > limit) return reject("Request is too large.", 413);
